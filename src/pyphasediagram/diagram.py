@@ -360,7 +360,7 @@ class PhaseDiagram:
         ax.set_rlabel(r"$\phi_2$")
         ax.legend()
 
-    def plot_summary(self) -> tuple[Figure, tuple[TernaryAxes, TernaryAxes]]:
+    def plot_summary(self, show=True) -> tuple[Figure, tuple[TernaryAxes, TernaryAxes]]:
         """Plot curves and phase regions in a two-panel summary.
 
         Returns
@@ -369,7 +369,7 @@ class PhaseDiagram:
             Figure containing both summary panels.
         axes : tuple of mpltern.TernaryAxes
             Pair ``(curve_ax, region_ax)`` containing the ternary
-            coexistence-curve plot and phase-region plot, respectively.
+            coexistence curve plot and phase-region plot, respectively.
 
         Notes
         -----
@@ -386,6 +386,8 @@ class PhaseDiagram:
         self._draw_phase_diagram(ax1)
         self._draw_phase_counts(ax2)
         fig.tight_layout()
+        if show:
+            plt.show()
         return fig, (ax1, ax2)
 
 
