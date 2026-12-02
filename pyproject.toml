@@ -35,7 +35,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest >= 6.0.0"]
-docs = ["sphinx", "sphinx-rtd-theme"]
+docs = ["sphinx", "sphinx-rtd-theme", "sphinx-gallery>=0.22", "flory"]
 
 
 [project.urls]

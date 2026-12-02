@@ -1,6 +1,18 @@
 """
-Coexistence-curve tracing in a four-component mixture with the exchange chemical potential
-of component 3 held fixed.
+Trace coexistence in a four-component mixture
+=============================================
+
+This example showcases how the framework can be extended to more complex systems.
+Here, we investigate the coexistence manifold for a four-component mixture.
+Since the number of free parameter is equal to six, but the number of coexistence conditions
+is only four, we need an additional constraint such that the number of free parameter is
+exactly one larger than the number of constraints.
+
+In this example this additional constraint comes from keeping
+the chemical potential of component 3 fixed.
+We then iteratively build the coexistence curves for increasing values of the chemical potential.
+We start by defining a custom stepper class that implements the residual and termination conditions
+for this system and inherits from the base stepper class.
 """
 
 from __future__ import annotations
@@ -17,43 +29,7 @@ if TYPE_CHECKING:
 
 
 class FourCompStepper(ppd.stepper.base.BaseStepper):
-    r"""Trace constrained coexistence curves in a four-component mixture.
-
-    Parameters
-    ----------
-    chis : array-like
-        Full symmetric Flory--Huggins interaction matrix with shape ``(4, 4)``.
-        Component 0 is eliminated by incompressibility.
-
-    Attributes
-    ----------
-    chis : jax.Array
-        Full interaction matrix with shape ``(4, 4)``.
-    chis_reduced : jax.Array
-        Interaction matrix after eliminating component 0, with shape ``(3, 3)``.
-    mu3_star : float
-        Fixed chemical potential of component 3.
-
-    Notes
-    -----
-    The compositions are ordered as
-
-    .. math::
-
-       \boldsymbol{\phi} =
-       (\phi_1^{(a)}, \phi_2^{(a)},
-       \phi_1^{(b)}, \phi_2^{(b)},
-       \phi_3^{(a)}, \phi_3^{(b)})
-
-    where :math:`a` and :math:`b` label the two phases. In each phase,
-
-    .. math::
-
-       \phi_0 = 1 -  \phi_1 - \phi_2 - \phi_3
-
-    """
-
-    _BINARY_INIT_MAX_ITERATIONS = 10_000
+    """Trace the constrained coexistence curves in a four-component mixture."""
 
     def __init__(self, chis: ArrayLike) -> None:
         chis_array = np.asarray(chis, dtype=float)
@@ -83,21 +59,8 @@ class FourCompStepper(ppd.stepper.base.BaseStepper):
             fixed chemical potential of component 3 in both phases and equal pressure
         Notes
         -----
-        The equal chemical potentials of components 1 and 2 are:
-        .. math::
-
-           \mu_1^{(a)} = \mu_1^{(b)}, \quad
-           \mu_2^{(a)} = \mu_2^{(b)}.
-
-        Fixed chemical potential of component 3 is
-        .. math::
-
-           \mu_3^{(a)} = \mu_3^{(b)} = \mu_3^*.
-
-        Equal pressure in both phases is
-        .. math::
-
-           \Pi_c^{(a)} = \Pi_c^{(b)}.
+        The five constraints are equl chemical potentail of components 1 and 2 (2 constraints),
+        fixed chemical potential of component 3 (2 constraints), and equal pressure (1 constraint).
 
         """
         phis_phase = phi.reshape(2, 3)
@@ -116,7 +79,8 @@ class FourCompStepper(ppd.stepper.base.BaseStepper):
         return jnp.hstack((mu12_diff, mu3_fixed, pressure_diff))
 
     def is_terminate(self, phi: jnp.ndarray) -> jnp.ndarray:
-        """Determine whether curve tracing should stop.
+        """
+        Stop tracing if the phases are too close or any phase has nonpositive volume fractions.
 
         Parameters
         ----------
@@ -127,8 +91,7 @@ class FourCompStepper(ppd.stepper.base.BaseStepper):
         Returns
         -------
         jax.Array
-            Scalar Boolean array. It is true when the phases differ by less
-            than ``1e-3`` or any phase has a nonpositive fraction.
+            Scalar Boolean array.
         """
         close = jnp.linalg.norm(phi[3:] - phi[:3]) < 1e-3
         nonpositive = jnp.any(phi <= 0.0)
@@ -142,11 +105,38 @@ class FourCompStepper(ppd.stepper.base.BaseStepper):
         v_init: np.ndarray | jnp.ndarray,
         **kwargs: Any,
     ) -> tuple[np.ndarray, np.ndarray, list[str]]:
+        """
+        Run the curve tracing algorithm for the four-component system.
+        For a single run, we need the inital phase compositions and tangential vectors.
+        The chemical potentail of the third component is kept fixed at phi_init.
+
+        Parameters
+        ----------
+        phi_init : np.ndarray or jax.Array
+            Initial phase compositions with shape ``(6,)``.
+        v_init : np.ndarray or jax.Array
+            Initial tangent directions with shape ``(2,)``.
+        **kwargs : Any
+            Additional keyword arguments passed to the parent class's run method.
+
+        Returns
+        -------
+        phis : numpy.ndarray
+            Traced compositions with shape ``(2, n // 2, k)``. The axes
+            correspond to phase, independent component, and trace point.
+        svs : numpy.ndarray
+            Smallest Jacobian singular value at each trace point, with shape
+            ``(k,)``.
+        flags : list of str
+            Status names encountered during tracing. Possible entries are
+            ``"MAX_STEPS"``, ``"PROJECTION_FAIL"``, ``"NAN"``,
+            ``"ANGLE_FAIL"``, and ``"CYCLED"``.
+        """
 
         if self.mu3_star is not None:
             msg = (
                 "Create a new FourCompStepper instance for each run to avoid "
-                "reusing a JIT-cached chemical potential with the wrong fixed chemical potential."
+                "reusing a chemical potential with the wrong fixed chemical potential."
             )
             raise RuntimeError(msg)
         # Calculate mu3_star from the initial composition
@@ -158,28 +148,33 @@ class FourCompStepper(ppd.stepper.base.BaseStepper):
         return super().run(phi_init, v_init, **kwargs)
 
 
+# %%
+# Repeatedly trace curves at fixed chemical potential of the third component
+# ----------------------------------------
+# Next we from an initial point on the coexistence plane using `flory`
+# we trace the constrained coexistence curves.
+# This is repeated for increasing values of the mean composition of phi1,
+# by which we systematically explore the coexistence plane.
+
 if __name__ == "__main__":
     import flory
     import matplotlib.pyplot as plt
 
-    num_comp = 4  # Set number of components
-    chis = [
-        [0.0, 1.9, 0.5, 5.0],
-        [1.9, 0.0, 0.0, -1.6],
-        [0.5, 0.0, 0.0, 0.9],
-        [5.0, -1.6, 0.9, 0.0],
-    ]  # Set the \chi matrix
+    num_comp = 4
     chis = [
         [0.0, -1.6, 0.9, 5.0],
         [-1.6, 0.0, 0.0, 1.9],
         [0.9, 0.0, 0.0, 0.5],
         [5.0, 1.9, 0.5, 0.0],
     ]
-    # Keep phi1 dilute
+    # Keep phi2 dilute
     phi2_bar = 0.01
+    rng = np.random.default_rng(42)
 
     fig = plt.figure()
     ax = fig.add_subplot(projection="3d")
+
+    # Plot where phi0 = 0
     ax.plot_trisurf(
         [1, 0, 0],
         [0, 1, 0],
@@ -189,6 +184,7 @@ if __name__ == "__main__":
         label=r"$\phi_0 = 0$",
     )
 
+    # Trace curves for increased mean composition of phi1
     for i, phi1_bar in enumerate(np.linspace(0.01, 0.99, 10)):
         phii_bar = (1 - phi2_bar - phi1_bar) / 2
         phi_means = [phii_bar, phi1_bar, phi2_bar, phii_bar]
@@ -196,20 +192,18 @@ if __name__ == "__main__":
             msg = "Invalid composition"
             raise ValueError(msg)
 
-        # obtain coexisting phases
-        # create a free energy
+        # obtain initial coexisting phases using the `flory` package
         fh = flory.FloryHuggins(num_comp, chis)
-        # create a ensemble
         ensemble = flory.CanonicalEnsemble(num_comp, phi_means)
-        # construct a finder from interaction, entropy and ensemble
-        finder = flory.CoexistingPhasesFinder(fh.interaction, fh.entropy, ensemble)
-        # obtain phases by clustering compartments
+        finder = flory.CoexistingPhasesFinder(fh.interaction, fh.entropy, ensemble, rng=rng)
         phases = finder.run(progress=False).get_clusters()
 
         phis_init = np.array(phases.fractions[:, 1:]).flatten()
+        # Check if two phases are found, otherwise skip
         if len(phis_init) != 6:
             continue
-        # Initialize the direction away from the physically admissible boundary
+
+        # Initialize the tangential direction away from the physically admissible boundary
         v_init = -np.sign(phis_init - 0.5)
         stepper = FourCompStepper(chis)
         phis, svs, flags = stepper.run(phis_init, v_init)

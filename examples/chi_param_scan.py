@@ -1,13 +1,17 @@
+"""
+Compare different interaction parameters
+==============================
+
+An example to show the effect of a parameter scanning on phase diagram.
+System has two components: A & B, and solvent (S)
+"""
+
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 from matplotlib.lines import Line2D
 
 import pyphasediagram as ppd
-
-# An example to show the effect of a parameter scanning on phase diagram
-
-# System has two components: A & B, and solvent (S)
 
 
 def _to_ternary(phi1, phi2):
@@ -170,5 +174,4 @@ parameter_sets = [
 
 fig, ax = plot_multiple_phase_diagrams(parameter_sets, colors=["b", "r", "g"])
 plt.tight_layout()
-# plt.savefig('param_chi_rs.svg',dpi=300)
 plt.show()

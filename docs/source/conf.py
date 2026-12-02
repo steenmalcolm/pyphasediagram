@@ -28,7 +28,15 @@ extensions = [
     "sphinx.ext.coverage",
     "sphinx.ext.viewcode",
     "sphinx_rtd_theme",
+    "sphinx_gallery.gen_gallery",
 ]
+
+sphinx_gallery_conf = {
+    "examples_dirs": "../../examples",
+    "gallery_dirs": "auto_examples",
+    # Include all scripts in the examples directory
+    "filename_pattern": r"\.py$",
+}
 
 html_theme = "sphinx_rtd_theme"
 

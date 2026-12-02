@@ -1,4 +1,10 @@
-"""Build and plot a simple ternary phase diagram."""
+"""
+Construct a ternary phase diagram
+=================================
+
+Build a symmetric Flory-Huggins mixture and plot its binodal curves,
+spinodal curves, critical points, and phase regions.
+"""
 
 from pyphasediagram import PhaseDiagram
 

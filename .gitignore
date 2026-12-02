@@ -11,5 +11,7 @@ delete
 debug
 docs/build/
 docs/source/generated/
+docs/source/auto_examples/
+docs/source/sg_execution_times.rst
 docs/paper/paper.crossref
 docs/paper/paper.pdf
