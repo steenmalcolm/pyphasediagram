@@ -420,7 +420,7 @@ if __name__ == "__main__":
             continue
         if len(diagram.binodal.binodal_sections) == 0:
             continue
-        diagram.plot_summary()
+        diagram.plot_summary(show=False)
         plt.savefig(f"delete/{i + 200}.png")
         plt.close()
         pbar.update(1)
