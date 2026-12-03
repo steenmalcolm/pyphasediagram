@@ -1,0 +1,24 @@
+name: "Check documentation"
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "README.md"
+  pull_request:
+    paths-ignore:
+      - "README.md"
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ammaraskar/sphinx-action@main
+        with:
+          docs-folder: "docs/"
+          pre-build-command: "pip install --upgrade pip"
