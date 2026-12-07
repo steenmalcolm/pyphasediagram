@@ -1,5 +1,12 @@
 # Phase Diagram Analysis for Ternary Flory–Huggins Systems
 
+
+[![PyPI version](https://badge.fury.io/py/pyphasediagram.svg)](https://badge.fury.io/py/pyphasediagram)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
+[![Build Status](https://github.com/steenmalcolm/pyphasediagram/actions/workflows/tests.yml/badge.svg)](https://github.com/steenmalcolm/pyphasediagram/actions/workflows/tests.yml)
+[![Documentation Status](https://readthedocs.org/projects/pyphasediagram/badge/?version=latest)](https://pyphasediagram.readthedocs.io/latest/)
+
+
 This project provides tools to **compute and analyze ternary phase diagrams** based on the **Flory–Huggins free energy model**.  
 It includes a core class:
 
