@@ -8,9 +8,12 @@
 
 
 This project provides tools to **compute and analyze ternary phase diagrams** based on the **Flory–Huggins free energy model**.  
-It includes a core class:
 
-- **`PhaseDiagram`** – add binodal branches to a full ternary phase diagram and locate three-phase coexistence points and critical points
+## Documentation
+
+The full documentation, including examples
+and the API reference, is available at
+[pyphasediagram.readthedocs.io](https://pyphasediagram.readthedocs.io/).
 
 ## Installation
 
