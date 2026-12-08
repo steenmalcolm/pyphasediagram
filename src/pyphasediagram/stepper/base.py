@@ -6,6 +6,7 @@ bit flags returned when tracing reaches a numerical or geometric stopping
 condition.
 
 Importing the module enables 64-bit floating-point calculations in JAX.
+Test automatic documentation build
 """
 
 from __future__ import annotations
@@ -237,9 +238,7 @@ class BaseStepper(ABC):
         """
         phi0 = phi_hist[0]
         dist0 = jnp.linalg.norm(phi - phi0)
-        return jnp.logical_and(
-            step >= self.CYCLE_MIN_STEPS, dist0 < self.CYCLE_INIT_TOL
-        )
+        return jnp.logical_and(step >= self.CYCLE_MIN_STEPS, dist0 < self.CYCLE_INIT_TOL)
 
     def _decode_status(self, status: int | jnp.ndarray) -> list[str]:
         """Convert a status bit mask to human-readable flag names.
@@ -438,9 +437,7 @@ class BaseStepper(ABC):
             v_current = phi_proj - phi_new
             denom = jnp.linalg.norm(v_current) * jnp.linalg.norm(v_prev)
             angle = jnp.where(denom > 0, jnp.dot(v_current, v_prev) / denom, 1.0)
-            angle_failed = jnp.logical_and(
-                jnp.logical_not(is_trace_start), angle * angle < 0.9
-            )
+            angle_failed = jnp.logical_and(jnp.logical_not(is_trace_start), angle * angle < 0.9)
 
             # Update status flags
             status = jax.lax.select(proj_failed, status | STATUS_PROJ_FAILED, status)
@@ -606,9 +603,7 @@ class BaseStepper(ABC):
         carry0 = (step0, active0, phi_init, sv0, phi_hist, sv_hist, status0)
 
         def body(carry):
-            return self._loop_body(
-                carry, v_init, delta_0, delta_1, max_steps, phi_dtype
-            )
+            return self._loop_body(carry, v_init, delta_0, delta_1, max_steps, phi_dtype)
 
         stepf, _, _phif, _svf, phi_hist_f, sv_hist_f, statusf = jax.lax.while_loop(
             self._loop_cond, body, carry0

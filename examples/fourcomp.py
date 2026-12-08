@@ -13,7 +13,6 @@ the chemical potential of component 3 fixed.
 We then iteratively build the coexistence curves for increasing values of the chemical potential.
 We start by defining a custom stepper class that implements the residual and termination conditions
 for this system and inherits from the base stepper class.
-Testing automatic documentation generation
 """
 
 from __future__ import annotations
