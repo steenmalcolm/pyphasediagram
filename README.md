@@ -17,6 +17,14 @@ and the API reference, is available at
 
 ## Installation
 
+The `pyphasediagram` package can be installed using [pip](https://pypi.org/project/pyphasediagram/):
+
+```bash
+pip install pyphasediagram
+```
+
+## Installation
+
 After cloning the repository and navigating into the project directory, install the package using pip:
 
 ```bash
@@ -25,7 +33,7 @@ pip install -e .
 
 ## Usage
 
-There is a simple example in the `examples` folder.
+Examples showcasing the package can be found in the `examples` folder.
 
 ## Development
 
