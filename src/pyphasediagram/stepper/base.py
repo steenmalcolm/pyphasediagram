@@ -6,7 +6,6 @@ bit flags returned when tracing reaches a numerical or geometric stopping
 condition.
 
 Importing the module enables 64-bit floating-point calculations in JAX.
-Test automatic documentation build
 """
 
 from __future__ import annotations
